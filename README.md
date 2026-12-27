@@ -72,6 +72,7 @@ node scripts/smoke-mcp.mjs ..          # 参数是各 craft 仓库的共同父�
 
 | 插件版本 | 上游标签 | 上游提交 | 打包日期 |
 | --- | --- | --- | --- |
+| 0.2.3 | main | `4ef95a732e822f78ff1aef9b28add26af7b1e263` | 2026-12-27 |
 | 0.2.1 | v0.15.0+ | `142fddc1910d179e8111f3263ab3bb3c87fc529b` | 2026-10-31 |
 | 0.1.3 | v0.9.0 | `4a69a038d32761f604b3c7e4845b21fb40b3cbe4` | 2026-10-21 |
 | 0.1.2 | — | `f03e21556d8e3a7155b91892d958debd5255d7af` | — |
@@ -88,7 +89,7 @@ node scripts/build-wasm.mjs         # trunk build --release → dist/
 
 详细约定见 [AGENTS.md](./AGENTS.md)。
 
-## 当前移植快照（2026-11-25）
+## 当前移植快照（2026-12-27）
 
-当前 `upstream.pin` 固定到 [`740adb32cc38`](https://github.com/storytold/filmcraft/commit/740adb32cc38a9c685ef531c2d6a8e57cde66203)。
-本次同步包含上游自 `e7345f6e04a9` 之后的更新；插件发布版本维持不变，发布时再记录发行版本。
+插件 0.2.3 使用上游 0.21.1（`upstream.pin`：[`4ef95a732e82`](https://github.com/storytold/filmcraft/commit/4ef95a732e822f78ff1aef9b28add26af7b1e263)）。
+适配新版应用初始化、帧更新及字体配置，保留宿主文件读写。

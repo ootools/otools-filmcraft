@@ -49,7 +49,7 @@ mod web {
             self.app.raw_input_hook(ctx, raw);
         }
 
-        fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
             // 缓存 Context，并响应宿主语言切换：切换后下一帧重套偏好 → UI 文案重渲染。
             APP_CTX.with(|c| *c.borrow_mut() = Some(ctx.clone()));
             let sync = !DID_INIT_LANG.with(|f| f.replace(true)) || NEEDS_LANG_SYNC.with(|f| f.replace(false));
@@ -61,12 +61,11 @@ mod web {
             // 紧接的 pump 与「文件 ▸ 打开工程」「文件 ▸ 导入」走同一条路。
             crate::otools::drain_delivered();
             crate::host::pump(&mut self.app);
-            self.app.logic(ctx, frame);
+            self.app.logic_inner(ctx);
             // 导出/转码在帧之间推进（wasm 单线程，没有后台线程）。
             if self.app.session.pump_jobs(Duration::from_millis(30)) {
                 ctx.request_repaint();
             }
-            self.app.finish_ime_reset_logic(ctx);
             filmcraft_ui_egui::framework::close_path(ctx, &mut self.app);
         }
 
@@ -104,18 +103,17 @@ mod web {
                     options,
                     Box::new(move |cc| {
                         filmcraft_ui_egui::framework::install_headless(&cc.egui_ctx);
-                        filmcraft_ui_egui::install_ime_reset_callbacks(&cc.egui_ctx);
                         let mut session = Session::new(Arc::new(crate::host::HostServices));
                         // 与上游一致：默认先打开一个示意工程（`?empty` 关掉）。
                         if !has_flag(&query, "empty") {
                             let _ = session.execute("file.openDemoProject", serde_json::json!({}));
                         }
-                        let mut app = FilmcraftApp::new(session);
                         // wasm 读不到系统字体：内嵌 CJK + 阿拉伯 fallback，否则中文/日文/阿拉伯文方框。
-                        filmcraft_ui_egui::theme::set_extra_fallback_fonts(vec![
+                        filmcraft_ui_egui::appearance::set_extra_fallback_fonts(vec![
                             ("otools-cjk".into(), std::sync::Arc::new(eframe::egui::FontData::from_static(include_bytes!("../assets/fonts/otools-cjk-subset.ttf")))),
                             ("otools-arabic".into(), std::sync::Arc::new(eframe::egui::FontData::from_static(include_bytes!("../assets/fonts/otools-arabic-subset.ttf")))),
                         ]);
+                        let mut app = FilmcraftApp::new(session, &cc.egui_ctx);
                         // 跟随宿主语言：`system_languages` 钩子把宿主 locale 喂给上游，
                         // 上游按 BCP47（如 zh-CN）映射到界面语言；宿主切换语言时由
                         // `otools-locale-changed` 事件触发下一帧重套偏好（见 `logic`）。
