@@ -9,7 +9,7 @@
 
 ## MCP
 
-插件通过宿主的 **headless MCP 后端**暴露上游 `filmcraft-automation` 的 17 个工具
+插件通过宿主的 **headless MCP 后端**暴露上游 `filmcraft-automation` 的 18 个工具
 （`command_list` / `command_run` / `render_preview` / `ui_*` …），不另写一套工具定义。
 
 与 designcraft / pdfcraft 的差别：上游的工具表由 `rmcp` 的 `#[tool_router]` 宏生成，

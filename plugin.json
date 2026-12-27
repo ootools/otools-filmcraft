@@ -34,6 +34,7 @@
     "backend": "headless",
     "namespace": "filmcraft",
     "expose": [
+      "agent_folders",
       "command_batch",
       "command_list",
       "command_run",
